@@ -40,12 +40,13 @@ p{margin:0}
 .tab{font-family:var(--f-ui);font-weight:700;letter-spacing:.01em;color:var(--ink);background:var(--card);border:var(--bd);border-radius:999px;box-shadow:3px 3px 0 var(--ink);padding:8px 18px;min-height:44px;cursor:pointer}
 .tab[aria-selected="true"]{background:var(--yellow)}
 .tab:nth-child(2)[aria-selected="true"]{background:var(--mint)}
+.tab:nth-child(3)[aria-selected="true"]{background:var(--pink)}
 
 .card{background:var(--card);border:var(--bd);border-radius:14px;box-shadow:var(--sh);padding:20px;display:grid;gap:16px;min-width:0}
 .notice{border:var(--bd);background:var(--pink);color:var(--ink);border-radius:12px;box-shadow:var(--sh);padding:12px 14px;font-weight:500}
 
 label,.lbl{font-family:var(--f-ui);font-weight:700;font-size:14px;line-height:1.4;letter-spacing:.01em;display:block;margin-bottom:6px}
-select,input[type="text"],textarea{width:100%;font-family:var(--f-body);font-weight:400;font-size:16px;line-height:1.6;color:var(--ink);background:var(--cream);border:var(--bd);border-radius:10px;padding:10px 12px;min-width:0}
+select,input[type="text"],input[type="password"],input[type="datetime-local"],textarea{width:100%;font-family:var(--f-body);font-weight:400;font-size:16px;line-height:1.6;color:var(--ink);background:var(--cream);border:var(--bd);border-radius:10px;padding:10px 12px;min-width:0}
 textarea{resize:vertical;min-height:130px}
 ::placeholder{color:#8A857B}
 select:disabled,input:disabled,textarea:disabled{opacity:.55}
@@ -63,7 +64,7 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
 .chip:disabled{opacity:.5;cursor:not-allowed}
 
 .btn{font-family:var(--f-ui);font-weight:700;letter-spacing:.01em;line-height:1.3;color:var(--ink);background:var(--yellow);border:var(--bd);border-radius:12px;box-shadow:var(--sh);padding:10px 20px;min-height:44px;cursor:pointer;justify-self:start}
-#send{background:var(--mint)}
+#send,#open-btn{background:var(--mint)}
 .btn.ghost{background:var(--card)}
 .btn.small{min-height:36px;padding:6px 12px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
 .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:2px 2px 0 var(--ink)}
@@ -76,6 +77,7 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
 .tab:active,.btn:active:not(:disabled),.chip:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 
 .row-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
 .people{display:grid;gap:14px}
 .person{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border:var(--bd);border-radius:12px;box-shadow:var(--sh)}
 .pname{flex:1 1 160px;min-width:0;font-weight:600;overflow-wrap:anywhere}
@@ -96,11 +98,12 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
 <main class="wrap">
   <header>
     <h1>Hộp thư <span class="hl">cuối năm</span></h1>
-    <p class="lead">Viết vài dòng thật lòng cho bất kỳ bạn nào trong lớp. Đến cuối năm, mỗi bạn nhận một tệp gồm tất cả lời nhắn dành riêng cho mình.</p>
+    <p class="lead">Viết vài dòng thật lòng cho bất kỳ bạn nào trong lớp. Đến giờ giao thừa, mỗi bạn tự vào đây, nhập mã bí mật của mình và mở những lời nhắn dành riêng cho mình.</p>
   </header>
 
   <nav class="tabs" id="tabs" role="tablist">
     <button class="tab" id="tab-write" role="tab" type="button" aria-selected="true">Viết lời nhắn</button>
+    <button class="tab" id="tab-read" role="tab" type="button" aria-selected="false">Nhận thư</button>
     <button class="tab" id="tab-admin" role="tab" type="button" aria-selected="false">Quản lý</button>
   </nav>
 
@@ -131,7 +134,29 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
       <div id="mine-list" class="stack"></div>
     </section>
 
-    <p class="fine">Người nhận chỉ nhận lời nhắn gửi cho riêng mình. Người quản lý trang đọc được mọi lời nhắn, biết ai là người viết (kể cả khi bạn ký ẩn danh) và thời gian viết, đồng thời có thể xoá lời không phù hợp.</p>
+    <p class="fine">Người nhận chỉ mở được lời nhắn gửi cho riêng mình, bằng mã bí mật tự đặt, và chỉ sau thời điểm mở thư. Người nhận chỉ thấy nội dung và phần ký tên bạn đã viết. Người quản lý trang đọc được mọi lời nhắn, biết ai là người viết (kể cả khi bạn ký ẩn danh) và thời gian viết, đồng thời có thể xoá lời không phù hợp.</p>
+  </section>
+
+  <section class="stack" id="view-read" hidden>
+    <div class="card">
+      <h2>Nhận lời nhắn của bạn</h2>
+      <p class="muted" id="open-status"></p>
+      <div>
+        <label for="rname">Tên của bạn</label>
+        <select id="rname"><option value="">Chọn tên của bạn</option></select>
+      </div>
+      <div>
+        <label for="rpin">Mã bí mật</label>
+        <input type="password" id="rpin" maxlength="40" autocomplete="off" placeholder="Ít nhất 6 ký tự">
+      </div>
+      <div id="pin2-wrap" hidden>
+        <label for="rpin2">Nhập lại mã</label>
+        <input type="password" id="rpin2" maxlength="40" autocomplete="off" placeholder="Nhập lại đúng mã vừa đặt">
+      </div>
+      <p class="fine" id="pin-hint"></p>
+      <div class="btn-row"><button class="btn" id="open-btn" type="button">Mở thư</button></div>
+    </div>
+    <div class="card" id="inbox" hidden></div>
   </section>
 
   <section class="stack" id="view-admin" hidden>
@@ -143,6 +168,16 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
         <textarea id="roster" rows="8" placeholder="Nguyễn Văn An&#10;Trần Thị Bình"></textarea>
       </div>
       <button class="btn" id="save-roster" type="button">Lưu danh sách</button>
+    </div>
+
+    <div class="card">
+      <h2>Thời điểm mở thư</h2>
+      <p class="muted">Trước giờ này, máy chủ từ chối mở thư với mọi người, kể cả khi biết mã.</p>
+      <div>
+        <label for="open-at">Mở lúc</label>
+        <input type="datetime-local" id="open-at">
+      </div>
+      <button class="btn" id="save-open" type="button">Lưu thời điểm</button>
     </div>
 
     <div class="card">
@@ -166,12 +201,12 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
   var $ = function (s) { return document.querySelector(s); };
   var clientId = localStorage.getItem('hopthu_client_id');
   if (!clientId) { clientId = 'u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2); localStorage.setItem('hopthu_client_id', clientId); }
-  var roster = [], myMsgs = [], allMsgs = [], adminPassword = '', selected = null, sending = false;
+  var roster = [], myMsgs = [], allMsgs = [], adminPassword = '', selected = null, sending = false, moLuc = '', daDatMa = [];
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(function(){t.hidden=true;},3500); }
   function notice(msg) { var n=$('#notice'); n.textContent=msg||''; n.hidden=!msg; }
   // GitHub Pages là website tĩnh, vì vậy gọi Google Apps Script qua JSONP.
   // Thay URL bên dưới bằng URL triển khai /exec của dự án Apps Script.
-  var API_URL = 'https://script.google.com/macros/s/AKfycbynynqI_sMSq48cw0pibSwjWu_saOP-eij0a1vlJ-YJsuPmJW5IectleahDoH-s9Jx_/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwHrZ4upvlIFQW7Zkri_2pD0M-3MPNzcFV_0zUyakxJhCJK-M0ZcTBhd5O5uezFaPlw/exec';
   var requestNo = 0;
   function runServer(name, args) {
     return new Promise(function(resolve,reject){
@@ -182,6 +217,10 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
       else if (name === 'adminGetData') { action='adminGetData'; data.password=params[0] || ''; }
       else if (name === 'luuDanhSach') { action='luuDanhSach'; data.password=params[0] || ''; data.names=JSON.stringify(params[1] || []); }
       else if (name === 'xoaLoiNhan') { action='xoaLoiNhan'; data.password=params[0] || ''; data.row=params[1] || ''; }
+      else if (name === 'datMa') { action='datMa'; data.name=params[0] || ''; data.pin=params[1] || ''; }
+      else if (name === 'xemThu') { action='xemThu'; data.name=params[0] || ''; data.pin=params[1] || ''; }
+      else if (name === 'datMoLuc') { action='datMoLuc'; data.password=params[0] || ''; data.time=params[1] || ''; }
+      else if (name === 'resetMa') { action='resetMa'; data.password=params[0] || ''; data.name=params[1] || ''; }
       else { reject(new Error('Thao tác không được hỗ trợ.')); return; }
       var callback='__hopthuJsonp'+(++requestNo)+'_'+Date.now();
       var script=document.createElement('script');
@@ -196,12 +235,26 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
     });
   }
   function fmtTime(v) { var d = v instanceof Date ? v : new Date(v); return isNaN(d) ? '' : d.toLocaleString('vi-VN'); }
-  function setTab(tab) { var admin=tab==='admin'; $('#view-write').hidden=admin; $('#view-admin').hidden=!admin; $('#tab-write').setAttribute('aria-selected',String(!admin)); $('#tab-admin').setAttribute('aria-selected',String(admin)); }
+  function toLocalInput(d) { var p=function(x){return String(x).padStart(2,'0');}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+  function setTab(tab) { ['write','read','admin'].forEach(function(t){ $('#view-'+t).hidden=(t!==tab); $('#tab-'+t).setAttribute('aria-selected',String(t===tab)); }); }
+
+  function updateReadUI() {
+    var n=$('#rname').value, claimed=daDatMa.indexOf(n)>=0;
+    $('#pin2-wrap').hidden=!n||claimed;
+    $('#open-btn').textContent=(!n||claimed)?'Mở thư':'Đặt mã';
+    $('#pin-hint').textContent=!n?'':claimed?'Nhập mã bạn đã đặt trước đó.':'Bạn chưa đặt mã. Tự nghĩ một mã (ít nhất 6 ký tự), nhập hai lần rồi bấm Đặt mã. Hãy nhớ kỹ: không ai xem lại được mã này, chỉ người quản lý đặt lại được.';
+    var s=$('#open-status');
+    if(!moLuc){s.textContent='Chưa có thời điểm mở thư.';}
+    else{var t=new Date(moLuc);s.textContent=(Date.now()<t.getTime()?'Thư sẽ mở lúc ':'Thư đã mở từ ')+fmtTime(t)+'.';}
+  }
   function renderRecipients() {
     var sel=$('#to'), keep=sel.value; sel.replaceChildren(new Option('Chọn một bạn trong lớp',''));
     roster.forEach(function(n){sel.add(new Option(n,n));}); if(roster.indexOf(keep)>=0) sel.value=keep;
     var chips=$('#chips'); chips.replaceChildren(); roster.forEach(function(n){var b=document.createElement('button'); b.type='button'; b.className='chip'+(sel.value===n?' on':''); b.textContent=n; b.onclick=function(){sel.value=n;renderRecipients();}; chips.append(b);});
     $('#to-hint').textContent=roster.length?roster.length+' bạn trong lớp':'Danh sách lớp chưa được nhập. Nhờ người quản lý thêm tên các bạn.';
+    var rs=$('#rname'), rk=rs.value; rs.replaceChildren(new Option('Chọn tên của bạn',''));
+    roster.forEach(function(n){rs.add(new Option(n,n));}); if(roster.indexOf(rk)>=0) rs.value=rk;
+    updateReadUI();
   }
   function renderMine() {
     var box=$('#mine-list'); box.replaceChildren(); var items=myMsgs.slice().sort(function(a,b){return new Date(b.thoiGian)-new Date(a.thoiGian);});
@@ -209,28 +262,62 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
     if(!items.length){box.append(document.createTextNode('Bạn chưa gửi lời nhắn nào.'));return;}
     items.forEach(function(m){var a=document.createElement('article');a.className='msg'; var meta=document.createElement('div');meta.className='msg-meta';var to=document.createElement('strong');to.textContent='Gửi '+m.nguoiNhan;var dt=document.createElement('span');dt.className='muted';dt.textContent=fmtTime(m.thoiGian);meta.append(to,dt);var body=document.createElement('p');body.className='msg-text';body.textContent=m.noiDung;var foot=document.createElement('div');foot.className='msg-foot';foot.textContent='— '+(m.kyTen||'Ẩn danh');a.append(meta,body,foot);box.append(a);});
   }
+  function renderInbox(name, items) {
+    var box=$('#inbox'); box.replaceChildren(); box.hidden=false;
+    var h=document.createElement('h2'); h.textContent=items.length?('Có '+items.length+' lời nhắn dành cho '+name):('Chưa có ai gửi lời nhắn cho '+name+'.'); box.append(h);
+    items.forEach(function(m){var a=document.createElement('article');a.className='msg';var body=document.createElement('p');body.className='msg-text';body.textContent=m.noiDung;var foot=document.createElement('div');foot.className='msg-foot';foot.textContent='— '+(m.kyTen||'Một bạn ẩn danh');a.append(body,foot);box.append(a);});
+    var hide=document.createElement('button'); hide.type='button'; hide.className='btn ghost small'; hide.textContent='Ẩn thư khỏi màn hình'; hide.onclick=function(){box.replaceChildren();box.hidden=true;}; box.append(hide);
+    box.scrollIntoView({behavior:'smooth',block:'start'});
+  }
   function adminRender() {
     $('#roster').value=roster.join('\n'); $('#summary').textContent=allMsgs.length+' lời nhắn đã được gửi.';
+    $('#open-at').value=moLuc?toLocalInput(new Date(moLuc)):'';
     var people=$('#people');people.replaceChildren();
     var counts={}; allMsgs.forEach(function(m){counts[m.nguoiNhan]=(counts[m.nguoiNhan]||0)+1;});
-    roster.forEach(function(n){var d=document.createElement('div');d.className='person';var name=document.createElement('span');name.className='pname';name.textContent=n;var count=document.createElement('span');count.className='pcount num';count.textContent=counts[n]||0;var b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent='Xem';b.disabled=!counts[n];b.onclick=function(){selected=n;renderDetail();};d.append(name,count,b);people.append(d);});
+    roster.forEach(function(n){
+      var d=document.createElement('div');d.className='person';
+      var name=document.createElement('span');name.className='pname';name.textContent=n+(daDatMa.indexOf(n)>=0?' · đã đặt mã':' · chưa đặt mã');
+      var count=document.createElement('span');count.className='pcount num';count.textContent=counts[n]||0;
+      var b=document.createElement('button');b.type='button';b.className='btn ghost small';b.textContent='Xem';b.disabled=!counts[n];b.onclick=function(){selected=n;renderDetail();};
+      d.append(name,count,b);
+      if(daDatMa.indexOf(n)>=0){var r=document.createElement('button');r.type='button';r.className='btn-link danger';r.textContent='Đặt lại mã';r.onclick=async function(){if(!confirm('Đặt lại mã của '+n+'? Bạn ấy sẽ phải đặt mã mới.'))return;try{await runServer('resetMa',[adminPassword,n]);await loadAdmin();toast('Đã đặt lại mã cho '+n+'.');}catch(e){toast(e.message);}};d.append(r);}
+      people.append(d);
+    });
     $('#zip').disabled=!allMsgs.length||!window.JSZip; renderDetail();
   }
   function renderDetail(){var box=$('#detail');box.replaceChildren();if(!selected){box.hidden=true;return;}box.hidden=false;var h=document.createElement('h3');h.textContent='Lời nhắn gửi '+selected;box.append(h);allMsgs.filter(function(m){return m.nguoiNhan===selected;}).forEach(function(m){var a=document.createElement('article');a.className='msg';var meta=document.createElement('div');meta.className='msg-meta';meta.textContent=fmtTime(m.thoiGian)+' · '+(m.kyTen||'Ẩn danh');var body=document.createElement('p');body.className='msg-text';body.textContent=m.noiDung;var foot=document.createElement('div');foot.className='msg-foot';foot.textContent='Mã người gửi: '+m.maNguoiGui;var del=document.createElement('button');del.type='button';del.className='btn-link danger';del.textContent='Xóa';del.onclick=async function(){if(!confirm('Bạn chắc chắn muốn xóa lời nhắn này?'))return;try{await runServer('xoaLoiNhan',[adminPassword,m.row]);await loadAdmin();toast('Đã xóa lời nhắn.');}catch(e){toast(e.message);}};a.append(meta,body,foot,del);box.append(a);});}
-  async function loadAdmin(){var data=await runServer('adminGetData',[adminPassword]);roster=data.danhSach||[];allMsgs=data.loiNhan||[];adminRender();}
+  async function loadAdmin(){var data=await runServer('adminGetData',[adminPassword]);roster=data.danhSach||[];allMsgs=data.loiNhan||[];daDatMa=data.daDatMa||[];moLuc=data.moLuc||'';adminRender();renderRecipients();}
   $('#text').addEventListener('input',function(){$('#counter').textContent=this.value.length+'/800';});
   $('#to').addEventListener('change',renderRecipients);
+  $('#rname').addEventListener('change',function(){$('#rpin').value='';$('#rpin2').value='';updateReadUI();});
   $('#form').addEventListener('submit',async function(ev){ev.preventDefault();if(sending)return;var to=$('#to').value, text=$('#text').value.trim(), sign=$('#sign').value.trim();if(!to){toast('Chọn bạn muốn gửi lời nhắn tới.');return;}if(text.length<3){toast('Viết thêm vài chữ nữa nhé.');return;}sending=true;$('#send').disabled=true;try{await runServer('guiLoiNhan',[{nguoiGui:clientId,nguoiNhan:to,noiDung:text,kyTen:sign}]);$('#text').value='';$('#sign').value='';$('#counter').textContent='0/800';await loadMine();toast('Đã gửi cho '+to+'.');}catch(e){toast(e.message);}finally{sending=false;$('#send').disabled=false;}});
-  async function loadMine(){var data=await runServer('getInitialData',[clientId]);roster=data.danhSach||[];myMsgs=data.loiNhan||[];renderRecipients();renderMine();}
+  async function loadMine(){var data=await runServer('getInitialData',[clientId]);roster=data.danhSach||[];myMsgs=data.loiNhan||[];daDatMa=data.daDatMa||[];moLuc=data.moLuc||'';renderRecipients();renderMine();}
+  $('#open-btn').addEventListener('click',async function(){
+    var n=$('#rname').value, pin=$('#rpin').value;
+    if(!n){toast('Chọn tên của bạn.');return;}
+    if(pin.length<6){toast('Mã cần ít nhất 6 ký tự.');return;}
+    var claimed=daDatMa.indexOf(n)>=0, b=this; b.disabled=true;
+    try{
+      if(!claimed){
+        if(pin!==$('#rpin2').value){toast('Hai lần nhập mã chưa khớp.');return;}
+        await runServer('datMa',[n,pin]); daDatMa.push(n); $('#rpin').value=''; $('#rpin2').value=''; updateReadUI();
+        toast('Đã đặt mã. Nhớ mã này để mở thư.');
+      }else{
+        var r=await runServer('xemThu',[n,pin]); $('#rpin').value=''; renderInbox(n,r.loiNhan||[]);
+      }
+    }catch(e){toast(e.message);}finally{b.disabled=false;}
+  });
   $('#tab-write').addEventListener('click',function(){setTab('write');});
+  $('#tab-read').addEventListener('click',function(){setTab('read');});
   $('#tab-admin').addEventListener('click',async function(){var pass=prompt('Nhập mật khẩu quản trị:');if(pass===null)return;adminPassword=pass;try{await loadAdmin();setTab('admin');notice('Đã đăng nhập chế độ quản lý.');}catch(e){adminPassword='';toast(e.message);}});
   $('#save-roster').addEventListener('click',async function(){try{var names=$('#roster').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);var r=await runServer('luuDanhSach',[adminPassword,names]);roster=names;renderRecipients();toast('Đã lưu '+r.count+' tên.');}catch(e){toast(e.message);}});
+  $('#save-open').addEventListener('click',async function(){var v=$('#open-at').value;if(!v){toast('Chọn ngày giờ mở thư.');return;}try{var iso=new Date(v).toISOString();await runServer('datMoLuc',[adminPassword,iso]);moLuc=iso;updateReadUI();toast('Thư sẽ mở lúc '+fmtTime(iso)+'.');}catch(e){toast(e.message);}});
   $('#zip').addEventListener('click',async function(){if(!window.JSZip)return;try{var zip=new JSZip(), names=Array.from(new Set(allMsgs.map(function(m){return m.nguoiNhan;})));names.forEach(function(n){var rows=allMsgs.filter(function(m){return m.nguoiNhan===n;});var content='Gửi '+n+'\n\n'+rows.map(function(m){return m.noiDung+'\n\n— '+(m.kyTen||'Một bạn ẩn danh');}).join('\n\n────────────────\n\n');var slug=n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9 _.-]/g,'').trim().replace(/\s+/g,'-')||'ban';zip.file('Loi-nhan-'+slug+'.txt',content);});var blob=await zip.generateAsync({type:'blob'});var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Loi-nhan-ca-lop.zip';a.click();URL.revokeObjectURL(url);}catch(e){toast('Chưa tạo được tệp ZIP.');}});
   (async function init(){try{await loadMine();notice('Đã kết nối Google Sheets.');}catch(e){notice(e.message);$('#send').disabled=true;}})();
 })();
 </script>
 
-<!-- ===== MUSIC PLAYER: dán nguyên khối này ngay trước thẻ </body> ===== -->
+<!-- ===== MUSIC PLAYER ===== -->
 <style>
 #mp{--mp-bg:#0b0b0b;--mp-fg:#f4f4f4;--mp-dim:#8d8d8d;--mp-accent:#ffe066;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;width:min(calc(100vw - 24px),400px);box-sizing:border-box;background:var(--mp-bg);color:var(--mp-fg);border:1px solid #3a3a3a;border-radius:14px;padding:10px 12px;font:500 13px/1.4 "Plus Jakarta Sans","Be Vietnam Pro",system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #mp *{box-sizing:border-box}
@@ -262,7 +349,6 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
 #mp input[type=range]::-moz-range-thumb{width:12px;height:12px;background:#fff;border:0;border-radius:2px}
 #mp .mp-vol input{width:76px}
 @media (prefers-reduced-motion:reduce){#mp button{transition:none}}
-/* chừa chỗ cho player: thông báo nổi lên trên, nội dung không bị che */
 body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 </style>
@@ -297,20 +383,18 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 (function () {
   /* ===== SỬA Ở ĐÂY: danh sách nhạc (file .mp3 đặt cùng repo, tên không dấu) ===== */
   var TRACKS = [
-    { title: 'Bài 1', src: 'nhac(1).mp3' },
-    { title: 'Bài 2', src: 'nhac(2).mp3' },
-    { title: 'Bài 3', src: 'nhac(3).mp3' },
-    { title: 'Bài 4', src: 'nhac(4).mp3' },
-    { title: 'Bài 5', src: 'nhac(5).mp3' },
-    { title: 'Bài 6', src: 'nhac(6).mp3' },
-    { title: 'Bài 7', src: 'nhac(7).mp3' },
-    { title: 'Bài 8', src: 'nhac(8).mp3' },
-    { title: 'Bài 9', src: 'nhac(9).mp3' },
-    { title: 'Bài 10', src: 'nhac(10).mp3' },
-    { title: 'Bài 11', src: 'nhac(11).mp3' },
-    { title: 'Bài 12', src: 'nhac(12).mp3' }
-
-
+    { title: 'Bài 1', src: 'music/nhac(1).mp3' },
+    { title: 'Bài 2', src: 'music/nhac(2).mp3' },
+    { title: 'Bài 3', src: 'music/nhac(3).mp3' },
+    { title: 'Bài 4', src: 'music/nhac(4).mp3' },
+    { title: 'Bài 5', src: 'music/nhac(5).mp3' },
+    { title: 'Bài 6', src: 'music/nhac(6).mp3' },
+    { title: 'Bài 7', src: 'music/nhac(7).mp3' },
+    { title: 'Bài 8', src: 'music/nhac(8).mp3' },
+    { title: 'Bài 9', src: 'music/nhac(9).mp3' },
+    { title: 'Bài 10', src: 'music/nhac(10).mp3' },
+    { title: 'Bài 11', src: 'music/nhac(11).mp3' },
+    { title: 'Bài 12', src: 'music/nhac(12).mp3' }
   ];
   /* ============================================================================= */
 
@@ -331,7 +415,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
   var root = $('mp'), titleEl = $('mpTitle'), seek = $('mpSeek'), vol = $('mpVol'),
       canvas = $('mpViz'), g = canvas.getContext('2d');
-  var audio = new Audio(), idx = 0, shuffle = false, repeat = false, dragging = false;
+  var audio = new Audio(), idx = 0, shuffle = false, repeat = false, dragging = false, manualPause = false;
   var ctx = null, analyser = null, data = null, raf = 0, levels = [], N = 44, tick = 0;
   audio.preload = 'metadata';
   audio.volume = 0.7;
@@ -392,7 +476,10 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     var p = audio.play();
     if (p && p.catch) p.catch(function () { setPlayIcon(); });
   }
-  function toggle() { if (audio.paused) play(); else audio.pause(); }
+  function toggle() {
+    if (audio.paused) { manualPause = false; play(); }
+    else { manualPause = true; audio.pause(); }
+  }
   function next(auto) {
     if (TRACKS.length < 2) { if (auto) { audio.currentTime = 0; audio.pause(); } else { audio.currentTime = 0; } return; }
     var n = idx + 1;
@@ -453,8 +540,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
   if ('mediaSession' in navigator) {
     try {
-      navigator.mediaSession.setActionHandler('play', play);
-      navigator.mediaSession.setActionHandler('pause', function () { audio.pause(); });
+      navigator.mediaSession.setActionHandler('play', function () { manualPause = false; play(); });
+      navigator.mediaSession.setActionHandler('pause', function () { manualPause = true; audio.pause(); });
       navigator.mediaSession.setActionHandler('previoustrack', prev);
       navigator.mediaSession.setActionHandler('nexttrack', function () { next(false); });
     } catch (e) {}
@@ -503,6 +590,25 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   load(0);
   setRange(seek); setRange(vol);
   if (!TRACKS.length) titleEl.textContent = 'Chưa có bài nào';
+
+  /* ----- Tự động phát nhạc -----
+     1) Thử phát ngay khi mở trang.
+     2) Trình duyệt thường chặn bước 1, nên chỉ cần chạm / bấm / gõ phím lần đầu
+        ở bất kỳ đâu trên trang (trừ trong khung trình phát) là nhạc tự phát.
+     3) Muốn tắt: bấm nút tạm dừng. Đã tắt thì nhạc không tự bật lại. */
+  if (TRACKS.length) {
+    try { var ap = audio.play(); if (ap && ap.catch) ap.catch(function () {}); } catch (e) {}
+    var EVS = ['pointerdown', 'touchstart', 'keydown', 'click'];
+    var firstGesture = function (e) {
+      if (root.contains(e.target)) { stopWatch(); return; }
+      stopWatch();
+      initAudio();
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      if (audio.paused && !manualPause) play();
+    };
+    var stopWatch = function () { EVS.forEach(function (n) { window.removeEventListener(n, firstGesture, true); }); };
+    EVS.forEach(function (n) { window.addEventListener(n, firstGesture, true); });
+  }
 })();
 </script>
 
