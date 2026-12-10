@@ -78,6 +78,12 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
 
 .row-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.countdown{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cd-box{border:var(--bd);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:10px 4px 8px;text-align:center;min-width:0}
+.cd-box:nth-child(1){background:var(--yellow)}.cd-box:nth-child(2){background:var(--mint)}.cd-box:nth-child(3){background:var(--pink)}.cd-box:nth-child(4){background:var(--sky)}
+.cd-num{display:block;font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:500;font-size:clamp(1.5rem,7vw,2.2rem);line-height:1.1}
+.cd-lbl{display:block;font-family:var(--f-ui);font-weight:700;font-size:12px;letter-spacing:.02em;margin-top:2px}
+.cd-open{font-family:var(--f-title);font-weight:800;text-transform:uppercase;font-size:clamp(1.8rem,8vw,2.6rem);line-height:1;text-align:center;background:var(--mint);border:var(--bd);border-radius:12px;box-shadow:var(--sh);padding:14px 8px}
 .people{display:grid;gap:14px}
 .person{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border:var(--bd);border-radius:12px;box-shadow:var(--sh)}
 .pname{flex:1 1 160px;min-width:0;font-weight:600;overflow-wrap:anywhere}
@@ -141,6 +147,7 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
     <div class="card">
       <h2>Nhận lời nhắn của bạn</h2>
       <p class="muted" id="open-status"></p>
+      <div id="countdown" hidden></div>
       <div>
         <label for="rname">Tên của bạn</label>
         <select id="rname"><option value="">Chọn tên của bạn</option></select>
@@ -201,7 +208,7 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
   var $ = function (s) { return document.querySelector(s); };
   var clientId = localStorage.getItem('hopthu_client_id');
   if (!clientId) { clientId = 'u-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2); localStorage.setItem('hopthu_client_id', clientId); }
-  var roster = [], myMsgs = [], allMsgs = [], adminPassword = '', selected = null, sending = false, moLuc = '', daDatMa = [];
+  var lastMoLuc = null, roster = [], myMsgs = [], allMsgs = [], adminPassword = '', selected = null, sending = false, moLuc = '', daDatMa = [];
   function toast(msg) { var t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(function(){t.hidden=true;},3500); }
   function notice(msg) { var n=$('#notice'); n.textContent=msg||''; n.hidden=!msg; }
   // GitHub Pages là website tĩnh, vì vậy gọi Google Apps Script qua JSONP.
@@ -238,11 +245,38 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
   function toLocalInput(d) { var p=function(x){return String(x).padStart(2,'0');}; return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
   function setTab(tab) { ['write','read','admin'].forEach(function(t){ $('#view-'+t).hidden=(t!==tab); $('#tab-'+t).setAttribute('aria-selected',String(t===tab)); }); }
 
+  var cdTimer = null;
+  function pad2(n){return String(n).padStart(2,'0');}
+  function tickCountdown() {
+    var box=$('#countdown');
+    if(!moLuc){box.hidden=true;box.replaceChildren();return;}
+    var left=new Date(moLuc).getTime()-Date.now();
+    box.hidden=false;
+    if(left<=0){
+      if(!box.dataset.done){box.dataset.done='1';box.replaceChildren();var d=document.createElement('div');d.className='cd-open';d.textContent='Thư đã mở! Nhập mã để đọc';box.append(d);updateReadUI();}
+      clearInterval(cdTimer);cdTimer=null;return;
+    }
+    delete box.dataset.done;
+    var s=Math.floor(left/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+    var vals=[[d,'ngày'],[pad2(h),'giờ'],[pad2(m),'phút'],[pad2(sec),'giây']];
+    if(box.className!=='countdown'||box.children.length!==4){
+      box.className='countdown';box.replaceChildren();
+      vals.forEach(function(){var b=document.createElement('div');b.className='cd-box';var n=document.createElement('span');n.className='cd-num';var l=document.createElement('span');l.className='cd-lbl';b.append(n,l);box.append(b);});
+    }
+    vals.forEach(function(v,i){var b=box.children[i];b.children[0].textContent=v[0];b.children[1].textContent=v[1];});
+  }
+  function startCountdown(){
+    var box=$('#countdown');box.className='';box.replaceChildren();delete box.dataset.done;
+    tickCountdown();
+    if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
+    if(moLuc && new Date(moLuc).getTime()>Date.now()) cdTimer=setInterval(tickCountdown,1000);
+  }
   function updateReadUI() {
     var n=$('#rname').value, claimed=daDatMa.indexOf(n)>=0;
     $('#pin2-wrap').hidden=!n||claimed;
     $('#open-btn').textContent=(!n||claimed)?'Mở thư':'Đặt mã';
     $('#pin-hint').textContent=!n?'':claimed?'Nhập mã bạn đã đặt trước đó.':'Bạn chưa đặt mã. Tự nghĩ một mã (ít nhất 6 ký tự), nhập hai lần rồi bấm Đặt mã. Hãy nhớ kỹ: không ai xem lại được mã này, chỉ người quản lý đặt lại được.';
+    if(lastMoLuc!==moLuc){lastMoLuc=moLuc;startCountdown();}
     var s=$('#open-status');
     if(!moLuc){s.textContent='Chưa có thời điểm mở thư.';}
     else{var t=new Date(moLuc);s.textContent=(Date.now()<t.getTime()?'Thư sẽ mở lúc ':'Thư đã mở từ ')+fmtTime(t)+'.';}
