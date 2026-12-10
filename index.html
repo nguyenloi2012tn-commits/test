@@ -206,7 +206,7 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
   function notice(msg) { var n=$('#notice'); n.textContent=msg||''; n.hidden=!msg; }
   // GitHub Pages là website tĩnh, vì vậy gọi Google Apps Script qua JSONP.
   // Thay URL bên dưới bằng URL triển khai /exec của dự án Apps Script.
-  var API_URL = 'https://script.google.com/macros/s/AKfycbwHrZ4upvlIFQW7Zkri_2pD0M-3MPNzcFV_0zUyakxJhCJK-M0ZcTBhd5O5uezFaPlw/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbxsBQ5YDsbOzAgIW0D6YeikgfHl7qWiJC2WScNn2SvXUPCPVQSzuueeZNuRY3E4deZn/exec';
   var requestNo = 0;
   function runServer(name, args) {
     return new Promise(function(resolve,reject){
@@ -383,18 +383,18 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 (function () {
   /* ===== SỬA Ở ĐÂY: danh sách nhạc (file .mp3 đặt cùng repo, tên không dấu) ===== */
   var TRACKS = [
-    { title: 'Bài 1', src: 'music/nhac(1).mp3' },
-    { title: 'Bài 2', src: 'music/nhac(2).mp3' },
-    { title: 'Bài 3', src: 'music/nhac(3).mp3' },
-    { title: 'Bài 4', src: 'music/nhac(4).mp3' },
-    { title: 'Bài 5', src: 'music/nhac(5).mp3' },
-    { title: 'Bài 6', src: 'music/nhac(6).mp3' },
-    { title: 'Bài 7', src: 'music/nhac(7).mp3' },
-    { title: 'Bài 8', src: 'music/nhac(8).mp3' },
-    { title: 'Bài 9', src: 'music/nhac(9).mp3' },
-    { title: 'Bài 10', src: 'music/nhac(10).mp3' },
-    { title: 'Bài 11', src: 'music/nhac(11).mp3' },
-    { title: 'Bài 12', src: 'music/nhac(12).mp3' }
+    { title: 'Bài 1', src: 'nhac(1).mp3' },
+    { title: 'Bài 2', src: 'nhac(2).mp3' },
+    { title: 'Bài 3', src: 'nhac(3).mp3' },
+    { title: 'Bài 4', src: 'nhac(4).mp3' },
+    { title: 'Bài 5', src: 'nhac(5).mp3' },
+    { title: 'Bài 6', src: 'nhac(6).mp3' },
+    { title: 'Bài 7', src: 'nhac(7).mp3' },
+    { title: 'Bài 8', src: 'nhac(8).mp3' },
+    { title: 'Bài 9', src: 'nhac(9).mp3' },
+    { title: 'Bài 10', src: 'nhac(10).mp3' },
+    { title: 'Bài 11', src: 'nhac(11).mp3' },
+    { title: 'Bài 12', src: 'nhac(12).mp3' }
   ];
   /* ============================================================================= */
 
