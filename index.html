@@ -213,7 +213,7 @@ select:disabled,input:disabled,textarea:disabled{opacity:.55}
   function notice(msg) { var n=$('#notice'); n.textContent=msg||''; n.hidden=!msg; }
   // GitHub Pages là website tĩnh, vì vậy gọi Google Apps Script qua JSONP.
   // Thay URL bên dưới bằng URL triển khai /exec của dự án Apps Script.
-  var API_URL = 'https://script.google.com/macros/s/AKfycbxsBQ5YDsbOzAgIW0D6YeikgfHl7qWiJC2WScNn2SvXUPCPVQSzuueeZNuRY3E4deZn/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyl3loSLbYaX09c-QLV7sYhr0KSyL0LcMs8EO7Z8KdPgiC7YySgYWnospaewfYhWMl0/exec';
   var requestNo = 0;
   function runServer(name, args) {
     return new Promise(function(resolve,reject){
